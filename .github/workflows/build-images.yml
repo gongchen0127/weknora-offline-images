@@ -1,0 +1,39 @@
+name: Build and Package Docker Images
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Pull required images
+        run: |
+          docker pull nginx:latest
+          docker pull postgres:15
+          docker pull redis:latest
+          docker pull ollama/ollama:latest
+          docker pull hello-world
+
+      - name: Save images to tarball
+        run: |
+          docker save \
+            nginx:latest \
+            postgres:15 \
+            redis:latest \
+            ollama/ollama:latest \
+            hello-world \
+            -o weknora-images.tar
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weknora-offline-images
+          path: weknora-images.tar
+          retention-days: 7
